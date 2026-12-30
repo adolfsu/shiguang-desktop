@@ -12,6 +12,10 @@
 | 界面与主题 | [Theme.cs](../src/Theme.cs)、[Overview.cs](../src/Overview.cs)、[Visuals.cs](../src/Visuals.cs)、[Table.cs](../src/Table.cs) | 深浅主题共用控件样式。图表、明细表和导出范围应保持一致。 |
 | 对比与复盘 | [Compare.cs](../src/Compare.cs)、[Workspace.cs](../src/Workspace.cs) | 对比使用各期独立作品集合，收藏和进度按作品标识共享。 |
 | 工作簿输出 | [Export.cs](../src/Export.cs) | 写入统计、关联明细和说明三页。保留文本 ID，避免覆盖已有文件。 |
+| 跨设备迁移 | [Transfer.cs](../src/Transfer.cs)、[TransferUI.cs](../src/TransferUI.cs) | `.sgpack` 是带版本清单的 ZIP，使用相对路径和 SHA-256 文件校验。隔离恢复、拒绝路径越界和重复条目，验证源表后保存作品库，导入前保留独立备份。 |
+| 品牌和首次启动 | [Brand.cs](../src/Brand.cs)、[Assets](../src/Assets) | 图标作为 EXE 资源内嵌，构建时同时写入 Windows 图标；关于窗口和空库页共用品牌图形。 |
+
+产品版本权威来源为 `Viewer.ProductVersion`，当前为 3.2.0；窗口、程序集版本和迁移包产品版本复用此常量。迁移协议版本独立维护，当前为 1。
 
 修改统计维度时，请一并检查 [使用指南](usage.md) 中的统计规则、表头、图表提示、反查范围和导出列。可用 [README](../README.md) 中的模拟数据复现问题。
 
@@ -41,6 +45,8 @@ pwsh -NoProfile -File .\build.ps1 -Test
 | [analysis](../tests/Validation.cs) | 图表、明细、反查、话题组合、导出、深浅主题和窗口布局。 |
 | [warm](../tests/BrowseChecks.cs) | 缩略图预生成及逐张回读，输出缓存查询耗时。 |
 | [review](../tests/ReviewChecks.cs) | 作品库恢复、保存冲突、196 种交叉组合、576 种时段设置、表格布局和导出内容等 23 项检查。 |
+| [transfer](../tests/TransferChecks.cs) | 源路径失效后的跨目录恢复、共享源表去重、媒体及元数据、个人记录和方案、空库、取消清理、损坏校验、重复条目、路径越界、未来协议及导出失败保护。 |
+| [brand](../tests/BrandChecks.cs) | 无外置资源时的品牌图标加载、透明角和空库恢复入口。 |
 
 ### 保留模拟数据和截图
 

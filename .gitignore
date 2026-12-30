@@ -42,6 +42,9 @@ HANDOFF.md
 *.webm
 !/docs/images/overview.png
 !/docs/images/matrix.png
+!/docs/images/logo.png
+!/docs/images/cover.png
+!/src/Assets/app.png
 
 # 编译、临时文件和编辑器
 *.exe

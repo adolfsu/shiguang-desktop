@@ -79,6 +79,8 @@ partial class Viewer {
         InspectModal(CompareBooks,"榜单对比",400);
         InspectModal(Workbench,"选题与复盘",2);
         InspectModal(ManageBooks,"榜单管理",0);
+        InspectModal(TransferPanel,"跨设备迁移",0);
+        InspectModal(About,"关于拾光",0);
         InspectModal(Presets,"筛选方案",0);
         Check(origin.Count==400,"origin index");
         var alpha=new Book{Name="一",Rows=x,Category="样本"};

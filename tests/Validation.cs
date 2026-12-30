@@ -27,6 +27,9 @@ partial class Viewer
     void Snapshot(string name)
     {
         var pic = new RenderTargetBitmap((int)ActualWidth, (int)ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        var background=new DrawingVisual();
+        using(var drawing=background.RenderOpen()) drawing.DrawRectangle(Background,null,new Rect(0,0,ActualWidth,ActualHeight));
+        pic.Render(background);
         pic.Render((Visual)Content);
         var enc = new PngBitmapEncoder();
         enc.Frames.Add(BitmapFrame.Create(pic));

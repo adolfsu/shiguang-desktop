@@ -18,6 +18,8 @@ using Forms = System.Windows.Forms;
 
 partial class Viewer : Window
 {
+    public const string ProductVersion = "3.2.0";
+    bool transferring;
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
     static string store = Path.Combine(Root, "作品库.json");
     static bool interactive;
@@ -77,7 +79,8 @@ partial class Viewer : Window
 
     public Viewer()
     {
-        Title = "拾光 3.1  ·  达人作品库";
+        Title = "拾光 "+ProductVersion+"  ·  达人作品库";
+        Icon = BrandIcon;
         Width = 1420;
         Height = 920;
         MinWidth = 1000;
@@ -102,6 +105,7 @@ partial class Viewer : Window
         };
         saveTimer.Tick += (o, e) => { if (dirty) Save(); else saveTimer.Stop(); };
         Closing += (o, e) => {
+            if(transferring) {scanToken.Cancel();e.Cancel=true;return;}
             if (dirty && !Save()) { e.Cancel = true; return; }
             scanToken.Cancel(); calcToken.Cancel(); warming.Cancel(); Stop();
         };
@@ -206,15 +210,7 @@ partial class Viewer : Window
 
         // Brand Header
         var brandRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 2, 6, 4) };
-        brandRow.Children.Add(new Border
-        {
-            Width = 28,
-            Height = 28,
-            CornerRadius = new CornerRadius(7),
-            Background = accent,
-            Margin = new Thickness(0, 0, 9, 0),
-            Child = new TextBlock { Text = "拾", FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
-        });
+        var brandImage=BrandImage(36);brandImage.Margin=new Thickness(0,0,9,0);brandRow.Children.Add(brandImage);
         var brandTitles = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         brandTitles.Children.Add(new TextBlock { Text = "拾光作品库", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = ink });
         brandTitles.Children.Add(new TextBlock { Text = "本地选品 · 爆款拆解", FontSize = 10.5, Foreground = muted });
@@ -226,6 +222,7 @@ partial class Viewer : Window
         importBtn.Padding = new Thickness(12, 8, 12, 8);
         side.Children.Add(importBtn);
         side.Children.Add(NavButton("≡", "榜单管理与重连", null, ManageBooks, false));
+        side.Children.Add(NavButton("⇅", "导出 / 导入迁移包", null, TransferPanel, false));
 
         side.Children.Add(SectionCaption("工作区"));
         Navigation(root);
@@ -260,6 +257,7 @@ partial class Viewer : Window
         RefreshScanStatus();
         side.Children.Add(NavButton("⟳", "重新扫描素材", null, () => ScanAll(false), false));
         side.Children.Add(NavButton(s.Dark ? "☀" : "◐", s.Dark ? "切换浅色模式" : "切换深色模式", null, () => ThemeChange(), false));
+        side.Children.Add(NavButton("ⓘ", "关于拾光", null, About, false));
 
         // Main Browse Area
         var main = new DockPanel { IsEnabled=!scanning, Margin = new Thickness(20, 16, 18, 12) };
@@ -418,7 +416,7 @@ partial class Viewer : Window
     void Fit()
     {
         double w = scroll.ActualWidth - 18;
-        if (w > 0) cards.ItemWidth = Math.Floor(w / Math.Max(1, Math.Floor(w / 248)));
+        if (w > 0) cards.ItemWidth = s.Books.Count==0?w:Math.Floor(w / Math.Max(1, Math.Floor(w / 248)));
         if (w > 0)
         {
             double coverH = Math.Round((cards.ItemWidth - 26) * 1.38);
@@ -460,7 +458,8 @@ partial class Viewer : Window
         cards.Children.Clear();
         scroll.ScrollToTop();
         pageText.Text = "第 " + (page + 1) + " / " + Math.Max(1, (list.Count + size - 1) / size) + " 页";
-        if (list.Count == 0)
+        if (list.Count == 0 && !scanning && s.Books.Count == 0) cards.Children.Add(WelcomeCard());
+        else if (list.Count == 0)
             cards.Children.Add(EmptyStateCard(scanning ? "正在读取榜单和素材…" : s.Books.Count == 0 ?
                 "还没有榜单，点击左侧「导入新榜单」开始。" : "当前筛选下没有匹配的作品。", null));
 

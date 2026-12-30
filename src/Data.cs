@@ -146,7 +146,7 @@ public static class Importer
             catch (IOException) { if (dir == root) throw; result.Unread++;continue; }
             foreach (var entry in entries)
             {
-                if ((entry.Attributes & FileAttributes.ReparsePoint) != 0) continue;
+                if ((entry.Attributes & FileAttributes.ReparsePoint) != 0) {result.Unread++;continue;}
                 if (entry is DirectoryInfo) pending.Push((DirectoryInfo)entry);
                 else if (entry is FileInfo) yield return (FileInfo)entry;
             }
@@ -157,6 +157,17 @@ public static class Importer
     {
         object value;
         return data.TryGetValue(key, out value) ? Convert.ToString(value) ?? "" : "";
+    }
+    public static IEnumerable<string> TransferFiles(string folder,HashSet<string> ids,CancellationToken token) {
+        var result=new ImportResult();
+        foreach(var f in Files(new DirectoryInfo(folder),result,token)) {
+            var ext=f.Extension.ToLowerInvariant();
+            if(ext!=".json"&&!Pictures.Contains(ext)&&!Videos.Contains(ext))continue;
+            var id=FileId.Match(f.Name);
+            if(!id.Success)id=FileId.Match(f.Directory.Name);
+            if(id.Success&&ids.Contains(id.Value)&&f.Length>0)yield return f.FullName;
+        }
+        if(result.Unread>0)throw new IOException("部分素材目录无法读取，未生成迁移包。");
     }
 
     static int Order(string path)

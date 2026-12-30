@@ -48,6 +48,8 @@ partial class Viewer
         var window=new Viewer { ShowActivated=false, ShowInTaskbar=false, Opacity=0,
             Left=-16000, Top=-16000, WindowState=WindowState.Normal };
         switch(mode) {
+            case "transfer": window.TransferChecks(); break;
+            case "brand": window.BrandChecks(); break;
             case "browse": window.Test(); break;
             case "analysis": window.ValidateReports(); break;
             case "warm": window.Benchmark(); break;

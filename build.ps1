@@ -31,11 +31,14 @@ try {
         $entry='ReviewRunner'
         $Output=Join-Path $work 'Check.exe'
     }
-    & $compiler /nologo /codepage:65001 /platform:x64 /optimize+ "/main:$entry" "/target:$target" "/out:$Output" "/lib:$fw\WPF" "/r:$refs" $sources
+    $brandIcon=Join-Path $PSScriptRoot 'src/Assets/app.ico'
+    $brandImage=Join-Path $PSScriptRoot 'src/Assets/app.png'
+    if (-not (Test-Path -LiteralPath $brandIcon) -or -not (Test-Path -LiteralPath $brandImage)) {throw '缺少品牌图标资源。'}
+    & $compiler /nologo /codepage:65001 /platform:x64 /optimize+ "/win32icon:$brandIcon" "/resource:$brandImage,Shiguang.Brand.Icon" "/main:$entry" "/target:$target" "/out:$Output" "/lib:$fw\WPF" "/r:$refs" $sources
     if($LASTEXITCODE -ne 0){throw '编译失败。'}
     if(-not $Test){Write-Output "构建完成 $Output"; return}
 
-    $modes=@('fixtures','smoke','browse','analysis','warm','review')
+    $modes=@('fixtures','smoke','browse','analysis','warm','review','transfer','brand')
     if($UseLocalLibrary){
         $state=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText((Join-Path $PSScriptRoot '作品库.json')))
         $books=@(foreach($book in $state.Books){
